@@ -29,12 +29,14 @@ export default function Header({ currentRoute = 'home' }) {
     if (!open) return undefined
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    document.body.classList.add('drawer-open')
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setOpen(false)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       document.body.style.overflow = prevOverflow
+      document.body.classList.remove('drawer-open')
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
