@@ -1,7 +1,40 @@
 import { useMemo, useState } from 'react'
-import { Search, MessageCircle, Eye, X, RefreshCw } from 'lucide-react'
-import { ENQUIRY_STATUSES, updateEnquiryStatus } from '../../lib/api.js'
+import { Search, MessageCircle, Eye, X, RefreshCw, Download, Trash2 } from 'lucide-react'
+import {
+  ENQUIRY_STATUSES,
+  updateEnquiryStatus,
+  updateEnquiryPriority,
+  updateEnquiryNotes,
+  deleteEnquiry,
+} from '../../lib/api.js'
 import { customerWhatsApp } from '../../lib/whatsapp.js'
+
+const PRIORITIES = ['Normal', 'High', 'Urgent']
+
+function csvCell(v) {
+  const s = String(v ?? '').replace(/"/g, '""')
+  return `"${s}"`
+}
+
+function exportCsv(rows) {
+  // Intentionally omits internal_notes and unnecessary sensitive fields by default.
+  const header = ['Name', 'Mobile', 'Service', 'Status', 'Priority', 'Source', 'Created At']
+  const lines = [
+    header.map(csvCell).join(','),
+    ...rows.map((e) =>
+      [e.name, e.phone, e.service, e.status, e.priority || 'Normal', e.source || 'Website', e.created_at]
+        .map(csvCell)
+        .join(','),
+    ),
+  ]
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `enquiries-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+}
 
 export default function EnquiriesPanel({ enquiries, loading, onReload }) {
   const [search, setSearch] = useState('')
@@ -58,9 +91,19 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
           <h2>Enquiry management</h2>
           <p>Search, filter, update workflow statuses and open WhatsApp chats.</p>
         </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onReload}>
-          <RefreshCw size={15} /> Refresh
-        </button>
+        <div className="admin-panel-actions">
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={filtered.length === 0}
+            onClick={() => exportCsv(filtered)}
+          >
+            <Download size={15} /> Export CSV
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onReload}>
+            <RefreshCw size={15} /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="admin-filters">
@@ -112,6 +155,11 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
           {error}
         </p>
       )}
+      {notice && (
+        <p className="form-success" role="status" style={{ marginBottom: '1rem' }}>
+          {notice}
+        </p>
+      )}
 
       <div className="admin-card">
         {loading ? (
@@ -156,7 +204,10 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
                         type="button"
                         className="icon-btn"
                         title="View details"
-                        onClick={() => setSelected(e)}
+                        onClick={() => {
+                          setSelected(e)
+                          setNotesDraft(e.internal_notes || '')
+                        }}
                       >
                         <Eye size={16} />
                       </button>
@@ -207,10 +258,73 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
                   </select>
                 </dd>
               </div>
+              <div>
+                <dt>Priority</dt>
+                <dd>
+                  <select
+                    value={selected.priority || 'Normal'}
+                    disabled={savingId === selected.id}
+                    onChange={async (ev) => {
+                      const p = ev.target.value
+                      setSavingId(selected.id)
+                      setError('')
+                      try {
+                        await updateEnquiryPriority(selected.id, p)
+                        setSelected((prev) => (prev ? { ...prev, priority: p } : prev))
+                        await onReload()
+                        setNotice('Priority updated.')
+                        setTimeout(() => setNotice(''), 3000)
+                      } catch (err) {
+                        setError(err?.message || 'Could not update priority.')
+                      } finally {
+                        setSavingId(null)
+                      }
+                    }}
+                  >
+                    {PRIORITIES.map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                </dd>
+              </div>
               <div><dt>Submitted</dt><dd>{new Date(selected.created_at).toLocaleString()}</dd></div>
               <div><dt>Last updated</dt><dd>{new Date(selected.updated_at || selected.created_at).toLocaleString()}</dd></div>
               <div><dt>Message</dt><dd>{selected.message || 'No additional message provided.'}</dd></div>
             </dl>
+
+            <div className="field" style={{ marginTop: '1rem' }}>
+              <label htmlFor="admin-internal-notes">Internal notes (admin only)</label>
+              <textarea
+                id="admin-internal-notes"
+                rows={3}
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                placeholder="Add follow-up notes (never exposed publicly)."
+              />
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                style={{ marginTop: '0.5rem', alignSelf: 'flex-start' }}
+                disabled={savingId === selected.id}
+                onClick={async () => {
+                  setSavingId(selected.id)
+                  setError('')
+                  try {
+                    await updateEnquiryNotes(selected.id, notesDraft)
+                    setSelected((prev) => (prev ? { ...prev, internal_notes: notesDraft } : prev))
+                    await onReload()
+                    setNotice('Internal notes saved.')
+                    setTimeout(() => setNotice(''), 3000)
+                  } catch (err) {
+                    setError(err?.message || 'Could not save notes.')
+                  } finally {
+                    setSavingId(null)
+                  }
+                }}
+              >
+                Save notes
+              </button>
+            </div>
 
             <div className="admin-modal-actions">
               <a
@@ -221,6 +335,29 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
               >
                 <MessageCircle size={16} /> Open WhatsApp
               </a>
+              <button
+                type="button"
+                className="btn btn-danger"
+                disabled={savingId === selected.id}
+                onClick={async () => {
+                  if (!window.confirm('Delete this enquiry permanently?')) return
+                  setSavingId(selected.id)
+                  setError('')
+                  try {
+                    await deleteEnquiry(selected.id)
+                    setSelected(null)
+                    await onReload()
+                    setNotice('Enquiry deleted.')
+                    setTimeout(() => setNotice(''), 3000)
+                  } catch (err) {
+                    setError(err?.message || 'Could not delete enquiry.')
+                  } finally {
+                    setSavingId(null)
+                  }
+                }}
+              >
+                <Trash2 size={16} /> Delete
+              </button>
               <button type="button" className="btn btn-ghost" onClick={() => setSelected(null)}>
                 Close
               </button>

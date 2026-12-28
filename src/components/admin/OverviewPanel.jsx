@@ -24,6 +24,16 @@ export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
 
   const recent = enquiries.slice(0, 6)
 
+  const topServices = Object.entries(
+    enquiries.reduce((acc, e) => {
+      const key = e.service || 'Unspecified'
+      acc[key] = (acc[key] || 0) + 1
+      return acc
+    }, {}),
+  )
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+
   return (
     <div className="admin-panel">
       <div className="admin-panel-head">
@@ -90,6 +100,34 @@ export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
                           </span>
                         </td>
                         <td>{new Date(e.created_at).toLocaleDateString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="admin-card" style={{ marginTop: '1.25rem' }}>
+            <div className="admin-card-head">
+              <h3>Most requested services</h3>
+            </div>
+            {topServices.length === 0 ? (
+              <p className="admin-empty">No enquiry data yet.</p>
+            ) : (
+              <div className="table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Enquiries</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topServices.map(([name, count]) => (
+                      <tr key={name}>
+                        <td>{name}</td>
+                        <td><strong>{count}</strong></td>
                       </tr>
                     ))}
                   </tbody>

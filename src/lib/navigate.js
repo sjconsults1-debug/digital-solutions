@@ -15,6 +15,8 @@ export function currentRoute() {
   if (p.startsWith('/admin')) return 'admin'
   if (p === '/about') return 'about'
   if (p === '/services') return 'services'
+  if (p === '/track') return 'track'
+  if (p === '/my-account') return 'account'
   if (p === '/contact') return 'contact'
   if (p === '/faq') return 'faq'
   if (p === '/privacy') return 'privacy'
