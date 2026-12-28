@@ -18,6 +18,7 @@ import ContactPage from './pages/ContactPage.jsx'
 import FaqPage from './pages/FaqPage.jsx'
 import PrivacyPage from './pages/PrivacyPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 import { currentRoute } from './lib/navigate.js'
 
 const PAGE_TITLES = {
@@ -29,6 +30,7 @@ const PAGE_TITLES = {
   privacy: 'Privacy Policy — Smart Digital Solutions',
   terms: 'Terms & Conditions — Smart Digital Solutions',
   admin: 'Admin Dashboard (DEMO MODE) — Smart Digital Solutions',
+  notfound: 'Page Not Found — Smart Digital Solutions',
 }
 
 const PAGE_DESCRIPTIONS = {
@@ -137,6 +139,7 @@ export default function App() {
         {route === 'faq' && <FaqPage />}
         {route === 'privacy' && <PrivacyPage />}
         {route === 'terms' && <TermsPage />}
+        {route === 'notfound' && <NotFoundPage />}
       </main>
       <Footer />
       <FloatingWhatsApp />
