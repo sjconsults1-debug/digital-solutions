@@ -29,15 +29,18 @@ export function normalizeIndianMobile(raw) {
 
 function formatMessageText({ name, phone, service, message }) {
   const lines = [
-    `Hello ${SITE.name}, I'd like help with a service.`,
+    `Hello ${SITE.name},`,
+    '',
+    'I would like assistance with a service.',
     '',
     `Name: ${name}`,
     `Mobile: +91 ${phone}`,
     `Service: ${service}`,
   ]
   if (message && message.trim()) {
-    lines.push('', `Details: ${message.trim()}`)
+    lines.push(`Message: ${message.trim()}`)
   }
+  lines.push('', 'Please contact me regarding this enquiry.')
   return lines.join('\n')
 }
 
@@ -283,10 +286,10 @@ export default function EnquiryForm() {
 
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              <Send size={16} /> {submitting ? 'Preparing…' : 'Prepare WhatsApp enquiry'}
+              <Send size={16} /> {submitting ? 'Opening WhatsApp…' : 'Send Enquiry via WhatsApp'}
             </button>
             <span className="form-note">
-              <MessageCircle size={15} /> You will review the message before sending.
+              <MessageCircle size={15} /> Opens WhatsApp (+91 74112 99974) — just press Send.
             </span>
           </div>
 
@@ -297,18 +300,11 @@ export default function EnquiryForm() {
                 <div>
                   <strong>
                     {prepared.savedToDb
-                      ? 'Thank you! Your enquiry has been submitted.'
-                      : 'Your WhatsApp message is ready.'}
+                      ? 'Enquiry saved. Please press Send in WhatsApp.'
+                      : 'Your WhatsApp message is ready. Please press Send in WhatsApp.'}
                   </strong>
                   <span>
-                    {prepared.savedToDb
-                      ? 'For faster response, you can also open WhatsApp below and press Send.'
-                      : (
-                        <>
-                          It has <strong>not</strong> been sent yet — tap the button below and press{' '}
-                          <strong>Send</strong> in WhatsApp to reach us.
-                        </>
-                      )}
+                    If WhatsApp did not open automatically, tap the button below.
                   </span>
                 </div>
               </div>
