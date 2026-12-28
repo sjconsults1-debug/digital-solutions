@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react'
+import Header from './components/Header.jsx'
+import Hero from './components/Hero.jsx'
+import Services from './components/Services.jsx'
+import EnquiryForm from './components/EnquiryForm.jsx'
+import Chatbot from './components/Chatbot.jsx'
+import Footer from './components/Footer.jsx'
+import DemoAdminDashboard from './components/admin/DemoAdminDashboard.jsx'
+import AboutPage from './pages/AboutPage.jsx'
+import ContactPage from './pages/ContactPage.jsx'
+import FaqPage from './pages/FaqPage.jsx'
+import PrivacyPage from './pages/PrivacyPage.jsx'
+import TermsPage from './pages/TermsPage.jsx'
+import { currentRoute } from './lib/navigate.js'
+
+const PAGE_TITLES = {
+  home: 'Smart Digital Solutions — Digital Services & Documentation Assistance',
+  about: 'About Us — Smart Digital Solutions',
+  services: 'Services — Smart Digital Solutions',
+  contact: 'Contact Us — Smart Digital Solutions',
+  faq: 'FAQ — Smart Digital Solutions',
+  privacy: 'Privacy Policy — Smart Digital Solutions',
+  terms: 'Terms & Conditions — Smart Digital Solutions',
+  admin: 'Admin Dashboard (DEMO MODE) — Smart Digital Solutions',
+}
+
+const PAGE_DESCRIPTIONS = {
+  home: 'Online digital services and documentation assistance in Kambipura, Bengaluru, Karnataka, India.',
+  about: 'Learn about Smart Digital Solutions, our local assistance approach, and private service disclaimer.',
+  services: 'Browse digital services with document checklists, eligibility guidance, and enquiry links.',
+  contact: 'Call, WhatsApp (+91 74112 99974), or submit an enquiry to Smart Digital Solutions.',
+  faq: 'Frequently asked questions about our services, pricing, privacy, and demo assistant.',
+  privacy: 'Privacy policy and local demo-mode data handling notice for Smart Digital Solutions.',
+  terms: 'Terms and conditions for using the Smart Digital Solutions website.',
+  admin: 'Demo-mode admin dashboard preview (no live authentication enabled).',
+}
+
+export default function App() {
+  const [route, setRoute] = useState(currentRoute)
+
+  useEffect(() => {
+    const onPop = () => setRoute(currentRoute())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[route] || PAGE_TITLES.home
+    let meta = document.querySelector('meta[name="description"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.setAttribute('name', 'description')
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', PAGE_DESCRIPTIONS[route] || PAGE_DESCRIPTIONS.home)
+  }, [route])
+
+  if (route === 'admin') {
+    return <DemoAdminDashboard />
+  }
+
+  return (
+    <>
+      <Header />
+      <main>
+        {route === 'home' && (
+          <>
+            <Hero />
+            <Services />
+            <EnquiryForm />
+            <Chatbot />
+          </>
+        )}
+        {route === 'about' && <AboutPage />}
+        {route === 'services' && <Services standalone />}
+        {route === 'contact' && <ContactPage />}
+        {route === 'faq' && <FaqPage />}
+        {route === 'privacy' && <PrivacyPage />}
+        {route === 'terms' && <TermsPage />}
+      </main>
+      <Footer />
+    </>
+  )
+}
