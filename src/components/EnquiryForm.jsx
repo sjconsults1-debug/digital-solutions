@@ -286,10 +286,10 @@ export default function EnquiryForm() {
 
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              <Send size={16} /> {submitting ? 'Opening WhatsApp…' : 'Send Enquiry via WhatsApp'}
+              <Send size={16} /> {submitting ? 'Submitting…' : 'Submit Enquiry'}
             </button>
             <span className="form-note">
-              <MessageCircle size={15} /> Opens WhatsApp (+91 74112 99974) — just press Send.
+              <MessageCircle size={15} /> Manual WhatsApp fallback available after submit.
             </span>
           </div>
 
@@ -300,11 +300,13 @@ export default function EnquiryForm() {
                 <div>
                   <strong>
                     {prepared.savedToDb
-                      ? 'Enquiry saved. Please press Send in WhatsApp.'
+                      ? prepared.notified
+                        ? 'Enquiry submitted and WhatsApp notification sent.'
+                        : 'Enquiry submitted. You can also message us on WhatsApp below.'
                       : 'Your WhatsApp message is ready. Please press Send in WhatsApp.'}
                   </strong>
                   <span>
-                    If WhatsApp did not open automatically, tap the button below.
+                    We will review your request and follow up shortly.
                   </span>
                 </div>
               </div>
