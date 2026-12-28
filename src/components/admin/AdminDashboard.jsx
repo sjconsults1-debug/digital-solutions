@@ -7,6 +7,8 @@ import {
   LogOut,
   ArrowLeft,
   ShieldCheck,
+  Menu,
+  X,
 } from 'lucide-react'
 import { useAuth } from '../../lib/AuthContext.jsx'
 import { fetchEnquiries } from '../../lib/api.js'
@@ -27,6 +29,7 @@ const TABS = [
 export default function AdminDashboard() {
   const { session, signOut } = useAuth()
   const [tab, setTab] = useState('overview')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [enquiries, setEnquiries] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -50,13 +53,22 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
+      <aside className={`admin-sidebar ${mobileNavOpen ? 'open' : ''}`}>
         <div className="admin-brand">
           <ShieldCheck size={22} />
-          <div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <strong>{SITE.name}</strong>
             <span>Admin Console</span>
           </div>
+          <button
+            type="button"
+            className="admin-mobile-toggle"
+            aria-label={mobileNavOpen ? 'Close admin menu' : 'Open admin menu'}
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen((o) => !o)}
+          >
+            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
 
         <nav className="admin-nav" aria-label="Admin navigation">
@@ -67,7 +79,10 @@ export default function AdminDashboard() {
                 key={t.id}
                 type="button"
                 className={`admin-nav-item ${tab === t.id ? 'active' : ''}`}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  setTab(t.id)
+                  setMobileNavOpen(false)
+                }}
               >
                 <Icon size={18} />
                 <span>{t.label}</span>

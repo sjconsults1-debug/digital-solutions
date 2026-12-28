@@ -115,52 +115,93 @@ export default function ServicesPanel() {
         ) : services.length === 0 ? (
           <p className="admin-empty">No services found. Click “Add service” or run the seed migration.</p>
         ) : (
-          <div className="table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {services.map((s) => (
-                  <tr key={s.id}>
-                    <td>
-                      <strong>{s.title}</strong>
-                      {s.description && <div className="cell-sub">{s.description}</div>}
-                    </td>
-                    <td>{categoryLabel(s.category)}</td>
-                    <td>
-                      <span className={`status-badge ${s.is_active ? 'status-completed' : 'status-rejected'}`}>
-                        {s.is_active ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="actions-cell">
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        title="Edit service"
-                        onClick={() => setForm({ ...s })}
-                      >
-                        <Edit3 size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        title={s.is_active ? 'Deactivate' : 'Activate'}
-                        onClick={() => handleToggle(s)}
-                      >
-                        <Power size={16} />
-                      </button>
-                    </td>
+          <>
+            {/* Desktop table layout */}
+            <div className="table-wrap services-table-desktop">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {services.map((s) => (
+                    <tr key={s.id}>
+                      <td>
+                        <strong>{s.title}</strong>
+                        {s.description && <div className="cell-sub">{s.description}</div>}
+                      </td>
+                      <td>{categoryLabel(s.category)}</td>
+                      <td>
+                        <span className={`status-badge ${s.is_active ? 'status-completed' : 'status-rejected'}`}>
+                          {s.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="actions-cell">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          title="Edit service"
+                          onClick={() => {
+                            setModalError('')
+                            setForm({ ...s })
+                          }}
+                        >
+                          <Edit3 size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          title={s.is_active ? 'Deactivate' : 'Activate'}
+                          onClick={() => handleToggle(s)}
+                        >
+                          <Power size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile card layout */}
+            <div className="services-cards-mobile">
+              {services.map((s) => (
+                <article key={s.id} className="service-admin-card">
+                  <div className="service-admin-card-head">
+                    <h3>{s.title}</h3>
+                    <span className={`status-badge ${s.is_active ? 'status-completed' : 'status-rejected'}`}>
+                      {s.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                  <div className="service-admin-card-cat">{categoryLabel(s.category)}</div>
+                  {s.description && <p className="service-admin-card-desc">{s.description}</p>}
+                  <div className="service-admin-card-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => {
+                        setModalError('')
+                        setForm({ ...s })
+                      }}
+                    >
+                      <Edit3 size={15} /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => handleToggle(s)}
+                    >
+                      <Power size={15} /> {s.is_active ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

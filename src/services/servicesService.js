@@ -1,4 +1,5 @@
 import { categories as baseCategories, services as baseServices } from '../data/services.js'
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { readDemo, writeDemo } from './storage.js'
 
 const KEY = 'sds_demo_services'
@@ -7,6 +8,7 @@ function enrich(s) {
   return {
     ...s,
     title: s.title || s.name,
+    name: s.title || s.name,
     required_documents:
       s.required_documents || 'Please verify exact document checklist via WhatsApp before submission.',
     eligibility: s.eligibility || 'Eligibility varies — please confirm against official guidelines.',
@@ -28,8 +30,27 @@ function load() {
 
 export const serviceCategories = baseCategories
 
-// Future Supabase table: public.services
+// Reads from Supabase public.services when configured so admin edits appear
+// immediately on the public website, enquiry form, and chatbot.
 export async function listServices({ includeInactive = false } = {}) {
+  if (isSupabaseConfigured && supabase) {
+    let query = supabase
+      .from('services')
+      .select('id, title, category, description, is_active, created_at, updated_at')
+      .order('category')
+      .order('title')
+    if (!includeInactive) {
+      query = query.eq('is_active', true)
+    }
+    const { data, error } = await query
+    if (error) {
+      // eslint-disable-next-line no-console
+      console.error('[servicesService] Supabase fetch failed:', error)
+      throw error
+    }
+    return (data || []).map(enrich)
+  }
+
   const list = load()
   return includeInactive ? list : list.filter((s) => s.is_active)
 }
