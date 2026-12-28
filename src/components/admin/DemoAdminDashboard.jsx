@@ -54,6 +54,7 @@ export default function DemoAdminDashboard() {
   const [enqSearch, setEnqSearch] = useState('')
   const [enqService, setEnqService] = useState('')
   const [enqStatus, setEnqStatus] = useState('')
+  const [enqDate, setEnqDate] = useState('all')
   const [selectedEnq, setSelectedEnq] = useState(null)
   const [enqNotes, setEnqNotes] = useState('')
 
@@ -95,9 +96,17 @@ export default function DemoAdminDashboard() {
 
   const filteredEnquiries = useMemo(() => {
     const q = enqSearch.trim().toLowerCase()
+    const now = Date.now()
     return enquiries.filter((e) => {
       if (enqService && e.service !== enqService) return false
       if (enqStatus && e.status !== enqStatus) return false
+      if (enqDate !== 'all') {
+        const ageMs = now - new Date(e.created_at).getTime()
+        const dayMs = 1000 * 60 * 60 * 24
+        if (enqDate === 'today' && ageMs > dayMs) return false
+        if (enqDate === '7d' && ageMs > dayMs * 7) return false
+        if (enqDate === '30d' && ageMs > dayMs * 30) return false
+      }
       if (!q) return true
       return (
         (e.name || '').toLowerCase().includes(q) ||
@@ -105,7 +114,7 @@ export default function DemoAdminDashboard() {
         (e.service || '').toLowerCase().includes(q)
       )
     })
-  }, [enquiries, enqSearch, enqService, enqStatus])
+  }, [enquiries, enqSearch, enqService, enqStatus, enqDate])
 
   const filteredCustomers = useMemo(() => {
     const q = custSearch.trim().toLowerCase()
@@ -306,9 +315,15 @@ export default function DemoAdminDashboard() {
                 <option value="">All services</option>
                 {serviceOptions.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-              <select value={enqStatus} onChange={(e) => setEnqStatus(e.target.value)}>
+              <select value={enqStatus} onChange={(e) => setEnqStatus(e.target.value)} aria-label="Filter by status">
                 <option value="">All statuses</option>
                 {ENQUIRY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <select value={enqDate} onChange={(e) => setEnqDate(e.target.value)} aria-label="Filter by date">
+                <option value="all">All dates</option>
+                <option value="today">Last 24 hours</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
               </select>
             </div>
 

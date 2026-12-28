@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
+import HowItWorks from './components/HowItWorks.jsx'
 import Services from './components/Services.jsx'
 import EnquiryForm from './components/EnquiryForm.jsx'
 import Chatbot from './components/Chatbot.jsx'
+import FloatingWhatsApp from './components/FloatingWhatsApp.jsx'
 import Footer from './components/Footer.jsx'
 import DemoAdminDashboard from './components/admin/DemoAdminDashboard.jsx'
+import AdminLogin from './components/admin/AdminLogin.jsx'
+import AdminDashboard from './components/admin/AdminDashboard.jsx'
+import { AuthProvider, useAuth } from './lib/AuthContext.jsx'
+import { isSupabaseConfigured } from './lib/supabaseClient.js'
 import AboutPage from './pages/AboutPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import FaqPage from './pages/FaqPage.jsx'
@@ -35,6 +41,26 @@ const PAGE_DESCRIPTIONS = {
   admin: 'Demo-mode admin dashboard preview (no live authentication enabled).',
 }
 
+function AdminGate() {
+  const { session, isAdmin, authLoading, profileLoading } = useAuth()
+
+  if (authLoading || (session && profileLoading)) {
+    return (
+      <div className="admin-auth-page">
+        <div className="admin-auth-card">
+          <p className="admin-empty">Checking session…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (session && isAdmin) {
+    return <AdminDashboard />
+  }
+
+  return <AdminLogin />
+}
+
 export default function App() {
   const [route, setRoute] = useState(currentRoute)
 
@@ -56,16 +82,49 @@ export default function App() {
   }, [route])
 
   if (route === 'admin') {
-    return <DemoAdminDashboard />
+    if (isSupabaseConfigured) {
+      return (
+        <AuthProvider>
+          <AdminGate />
+        </AuthProvider>
+      )
+    }
+    if (import.meta.env.DEV) {
+      return <DemoAdminDashboard />
+    }
+    return (
+      <>
+        <Header currentRoute="home" />
+        <main>
+          <section className="section">
+            <div className="container narrow">
+              <div className="page-card" style={{ textAlign: 'center' }}>
+                <h1>Admin Area Unavailable</h1>
+                <p>
+                  The demo admin dashboard is disabled in this public production build.
+                  Protected administrator access will be enabled once the backend database
+                  and authentication are configured.
+                </p>
+                <a className="btn btn-primary" href="/">
+                  Return to Homepage
+                </a>
+              </div>
+            </div>
+          </section>
+        </main>
+        <Footer />
+      </>
+    )
   }
 
   return (
     <>
-      <Header />
+      <Header currentRoute={route} />
       <main>
         {route === 'home' && (
           <>
             <Hero />
+            <HowItWorks />
             <Services />
             <EnquiryForm />
             <Chatbot />
@@ -79,6 +138,7 @@ export default function App() {
         {route === 'terms' && <TermsPage />}
       </main>
       <Footer />
+      <FloatingWhatsApp />
     </>
   )
 }

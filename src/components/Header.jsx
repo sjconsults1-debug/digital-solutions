@@ -4,14 +4,14 @@ import { SITE } from '../config.js'
 import { navigate } from '../lib/navigate.js'
 
 const LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'About', path: '/about' },
-  { label: 'Services', path: '/services' },
-  { label: 'FAQ', path: '/faq' },
-  { label: 'Contact', path: '/contact' },
+  { label: 'Home', path: '/', route: 'home' },
+  { label: 'About', path: '/about', route: 'about' },
+  { label: 'Services', path: '/services', route: 'services' },
+  { label: 'FAQ', path: '/faq', route: 'faq' },
+  { label: 'Contact', path: '/contact', route: 'contact' },
 ]
 
-export default function Header() {
+export default function Header({ currentRoute = 'home' }) {
   const [open, setOpen] = useState(false)
 
   function go(e, path) {
@@ -29,11 +29,20 @@ export default function Header() {
         </a>
 
         <nav className={`nav ${open ? 'nav-open' : ''}`} aria-label="Main navigation">
-          {LINKS.map((l) => (
-            <a key={l.path} href={l.path} onClick={(e) => go(e, l.path)}>
-              {l.label}
-            </a>
-          ))}
+          {LINKS.map((l) => {
+            const isActive = currentRoute === l.route
+            return (
+              <a
+                key={l.path}
+                href={l.path}
+                className={isActive ? 'nav-link-active' : undefined}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => go(e, l.path)}
+              >
+                {l.label}
+              </a>
+            )
+          })}
           <a
             href="/contact"
             className="btn btn-primary nav-cta"

@@ -1,0 +1,23 @@
+import { MessageCircle } from 'lucide-react'
+import { SITE } from '../config.js'
+import { whatsAppUrl } from '../lib/whatsapp.js'
+
+export default function FloatingWhatsApp() {
+  const href = whatsAppUrl(
+    `Hello ${SITE.name}, I would like help with a digital service.`,
+  )
+
+  return (
+    <a
+      className="floating-wa"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Chat with ${SITE.name} on WhatsApp (${SITE.phoneDisplay})`}
+      title={`WhatsApp: ${SITE.phoneDisplay}`}
+    >
+      <MessageCircle size={24} />
+      <span className="floating-wa-label">WhatsApp</span>
+    </a>
+  )
+}
