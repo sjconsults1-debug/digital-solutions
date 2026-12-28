@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu, X, ShieldCheck } from 'lucide-react'
 import { SITE } from '../config.js'
 import { navigate } from '../lib/navigate.js'
