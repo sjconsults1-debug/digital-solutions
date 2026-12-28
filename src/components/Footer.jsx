@@ -55,12 +55,14 @@ export default function Footer() {
       </div>
 
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} {SITE.name}. Demo Mode — Supabase not connected yet.</span>
-        <span>
-          <a href="/admin" onClick={(e) => go(e, '/admin')}>
-            Admin Dashboard (Demo)
-          </a>
-        </span>
+        <span>© {new Date().getFullYear()} {SITE.name}. Private assistance service — not a government website.</span>
+        {import.meta.env.DEV && (
+          <span>
+            <a href="/admin" onClick={(e) => go(e, '/admin')}>
+              Admin Dashboard (Dev Demo)
+            </a>
+          </span>
+        )}
       </div>
     </footer>
   )

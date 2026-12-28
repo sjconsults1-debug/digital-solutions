@@ -2,7 +2,7 @@ import { readDemo, writeDemo } from './storage.js'
 
 const KEY = 'sds_demo_enquiries'
 
-export const ENQUIRY_STATUSES = ['New', 'Contacted', 'In Progress', 'Completed', 'Rejected']
+export const ENQUIRY_STATUSES = ['New', 'Contacted', 'Interested', 'In Progress', 'Completed', 'Rejected']
 
 const SEED_ENQUIRIES = [
   {

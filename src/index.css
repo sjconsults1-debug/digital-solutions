@@ -738,3 +738,178 @@ img { max-width: 100%; display: block; }
   margin-bottom: 20px;
 }
 .demo-banner svg { flex: 0 0 auto; margin-top: 2px; color: #b77900; }
+
+/* ---------- Active Navigation Highlight ---------- */
+.nav a.nav-link-active {
+  color: var(--accent-600);
+  position: relative;
+}
+.nav a.nav-link-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-600);
+}
+
+/* ---------- How It Works 3-Step Section ---------- */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.step-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #e7f1ff;
+  color: var(--accent-600);
+}
+.step-num {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #c8d9f2;
+  letter-spacing: -0.02em;
+}
+.step-card h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.step-card p { margin: 0; font-size: 0.94rem; color: var(--muted); }
+
+/* ---------- Popular Services Quick Row ---------- */
+.popular-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -6px 0 18px;
+}
+.popular-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-right: 4px;
+}
+.popular-label svg { color: var(--accent-600); }
+.popular-pill {
+  background: #e7f1ff;
+  color: var(--navy);
+  border: 1px solid #c5ddff;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.popular-pill:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Floating WhatsApp Button ---------- */
+.floating-wa {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1f9d55;
+  color: #fff !important;
+  border-radius: 999px;
+  padding: 13px 18px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  box-shadow: 0 10px 24px rgba(16, 43, 86, 0.22);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.floating-wa:hover {
+  background: #198747;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 820px) {
+  .steps-grid { grid-template-columns: 1fr; }
+  .floating-wa {
+    right: 16px;
+    bottom: 16px;
+    padding: 14px;
+  }
+  .floating-wa-label { display: none; }
+}
+
+/* ---------- Enquiry Conversion & Lead Quality ---------- */
+.status-interested { background: #f0e8ff; color: #5b2ea6; border-color: #dbc8ff; }
+
+.wa-preview-box {
+  background: #f2fbf6;
+  border: 1px solid #bce6ce;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.wa-preview-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #14633a;
+  margin-bottom: 10px;
+}
+.wa-preview-head strong { display: block; font-size: 0.95rem; }
+.wa-preview-head span { display: block; font-size: 0.85rem; color: #246b47; }
+.wa-preview-text {
+  background: #fff;
+  border: 1px solid #d2e9dc;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.wa-preview-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.trust-note {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.trust-note p { margin: 0 0 8px; }
+.trust-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--navy);
+  font-weight: 600;
+}
+.trust-contact span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

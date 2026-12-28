@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, ChevronRight, ArrowUpRight, Info } from 'lucide-react'
+import { Search, ChevronRight, ArrowUpRight, Info, Sparkles } from 'lucide-react'
 import { listServices, serviceCategories } from '../services/servicesService.js'
 import { navigate } from '../lib/navigate.js'
+
+const POPULAR_IDS = ['aadhaar-update', 'pan-apply', 'passport', 'gst-reg', 'scholarships']
 
 export default function Services({ standalone = false }) {
   const [query, setQuery] = useState('')
@@ -22,6 +24,11 @@ export default function Services({ standalone = false }) {
       mounted = false
     }
   }, [])
+
+  const popular = useMemo(() => {
+    const byId = list.filter((s) => POPULAR_IDS.includes(s.id))
+    return byId.length > 0 ? byId : list.slice(0, 5)
+  }, [list])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -66,6 +73,24 @@ export default function Services({ standalone = false }) {
             aria-label="Search services"
           />
         </div>
+
+        {!loading && popular.length > 0 && !query.trim() && (
+          <div className="popular-row" aria-label="Popular services">
+            <span className="popular-label">
+              <Sparkles size={14} /> Popular:
+            </span>
+            {popular.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="popular-pill"
+                onClick={() => enquireFor(p.title)}
+              >
+                {p.title}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="chips" role="tablist" aria-label="Service categories">
           <button
