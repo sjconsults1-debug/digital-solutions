@@ -8,6 +8,10 @@ import Chatbot from './components/Chatbot.jsx'
 import FloatingWhatsApp from './components/FloatingWhatsApp.jsx'
 import Footer from './components/Footer.jsx'
 import DemoAdminDashboard from './components/admin/DemoAdminDashboard.jsx'
+import AdminLogin from './components/admin/AdminLogin.jsx'
+import AdminDashboard from './components/admin/AdminDashboard.jsx'
+import { AuthProvider, useAuth } from './lib/AuthContext.jsx'
+import { isSupabaseConfigured } from './lib/supabaseClient.js'
 import AboutPage from './pages/AboutPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import FaqPage from './pages/FaqPage.jsx'
@@ -37,6 +41,26 @@ const PAGE_DESCRIPTIONS = {
   admin: 'Demo-mode admin dashboard preview (no live authentication enabled).',
 }
 
+function AdminGate() {
+  const { session, isAdmin, authLoading, profileLoading } = useAuth()
+
+  if (authLoading || (session && profileLoading)) {
+    return (
+      <div className="admin-auth-page">
+        <div className="admin-auth-card">
+          <p className="admin-empty">Checking session…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (session && isAdmin) {
+    return <AdminDashboard />
+  }
+
+  return <AdminLogin />
+}
+
 export default function App() {
   const [route, setRoute] = useState(currentRoute)
 
@@ -58,6 +82,13 @@ export default function App() {
   }, [route])
 
   if (route === 'admin') {
+    if (isSupabaseConfigured) {
+      return (
+        <AuthProvider>
+          <AdminGate />
+        </AuthProvider>
+      )
+    }
     if (import.meta.env.DEV) {
       return <DemoAdminDashboard />
     }

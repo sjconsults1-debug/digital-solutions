@@ -14,6 +14,7 @@ import { createEnquiry } from '../services/enquiriesService.js'
 import { upsertCustomerFromEnquiry } from '../services/customersService.js'
 import { listServices } from '../services/servicesService.js'
 import { enquiryWhatsApp } from '../lib/whatsapp.js'
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { SITE } from '../config.js'
 
 // Validate Indian 10-digit mobile numbers (optional +91 or leading 0).
@@ -115,9 +116,21 @@ export default function EnquiryForm() {
     })
 
     try {
-      // Only save to localStorage in local dev/demo mode — never store test
-      // customer data inside the public production build.
-      if (import.meta.env.DEV) {
+      if (isSupabaseConfigured && supabase) {
+        // Production path: submit directly to public.customer_enquiries in Supabase.
+        // Do NOT silently fall back to localStorage if the database insert fails.
+        const { error: dbError } = await supabase.from('customer_enquiries').insert({
+          full_name: form.name.trim(),
+          mobile_number: mobile,
+          service_name: form.service,
+          customer_message: (form.message || '').trim() || null,
+          status: 'New',
+          priority: 'Normal',
+          source: 'Website',
+        })
+        if (dbError) throw dbError
+      } else if (import.meta.env.DEV) {
+        // Local dev demo path only — never writes test customer data in production.
         await createEnquiry({ ...form, phone: mobile })
         await upsertCustomerFromEnquiry({ name: form.name, phone: mobile })
       }
@@ -126,11 +139,16 @@ export default function EnquiryForm() {
         previewText,
         name: form.name.trim(),
         service: form.service,
+        savedToDb: isSupabaseConfigured,
       })
       setCopied(false)
       setForm({ name: '', phone: '', service: '', message: '', consent: false, website: '' })
-    } catch {
-      setError('Could not prepare your enquiry. Please try again or contact us on WhatsApp.')
+    } catch (err) {
+      setError(
+        isSupabaseConfigured
+          ? `Could not submit your enquiry to our server (${err?.message || 'network error'}). Please try again or contact us directly on WhatsApp.`
+          : 'Could not prepare your enquiry. Please try again or contact us on WhatsApp.',
+      )
     } finally {
       setSubmitting(false)
     }
@@ -157,9 +175,18 @@ export default function EnquiryForm() {
 
         <p className="form-info">
           <Info size={15} />
-          <strong>How it works:</strong> WhatsApp is our primary enquiry channel. Fill in the
-          details below to prepare your message, then press <strong>Send</strong> inside WhatsApp.
-          {import.meta.env.DEV && ' (In local dev mode, a temporary demo copy is also stored in browser localStorage.)'}
+          {isSupabaseConfigured ? (
+            <>
+              Submit your enquiry below and optionally continue the conversation on WhatsApp (
+              <strong>{SITE.phoneDisplay}</strong>).
+            </>
+          ) : (
+            <>
+              <strong>How it works:</strong> WhatsApp is our primary enquiry channel. Fill in the
+              details below to prepare your message, then press <strong>Send</strong> inside WhatsApp.
+              {import.meta.env.DEV && ' (In local dev mode, a temporary demo copy is also stored in browser localStorage.)'}
+            </>
+          )}
         </p>
 
         <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
@@ -252,10 +279,20 @@ export default function EnquiryForm() {
               <div className="wa-preview-head">
                 <CheckCircle2 size={18} />
                 <div>
-                  <strong>Your WhatsApp message is ready.</strong>
+                  <strong>
+                    {prepared.savedToDb
+                      ? 'Thank you! Your enquiry has been submitted.'
+                      : 'Your WhatsApp message is ready.'}
+                  </strong>
                   <span>
-                    It has <strong>not</strong> been sent yet — tap the button below and press{' '}
-                    <strong>Send</strong> in WhatsApp to reach us.
+                    {prepared.savedToDb
+                      ? 'For faster response, you can also open WhatsApp below and press Send.'
+                      : (
+                        <>
+                          It has <strong>not</strong> been sent yet — tap the button below and press{' '}
+                          <strong>Send</strong> in WhatsApp to reach us.
+                        </>
+                      )}
                   </span>
                 </div>
               </div>
