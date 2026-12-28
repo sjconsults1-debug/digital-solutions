@@ -1174,3 +1174,34 @@ html, body {
     flex-direction: column;
   }
 }
+
+/* ---------- Back-to-top button (stacked cleanly above Floating WhatsApp) ---------- */
+.back-to-top {
+  position: fixed;
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 59;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(16, 43, 86, 0.14);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.back-to-top:hover {
+  background: var(--navy);
+  color: #fff;
+  transform: translateY(-2px);
+}
+@media (max-width: 768px) {
+  .back-to-top {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
