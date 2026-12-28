@@ -1346,9 +1346,45 @@ html, body {
 }
 
 /* ---------- Final Mobile Polish: Phone Wrapping, Drawer Hide & Card Grid ---------- */
-a[href^="tel:"],
-.trust-contact span {
+a[href^="tel:"] {
   white-space: nowrap;
+}
+
+.trust-contact {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  color: var(--navy);
+  font-weight: 600;
+  margin-top: 10px;
+}
+.trust-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.trust-icon {
+  flex: 0 0 auto;
+  color: var(--accent-600);
+}
+.trust-phone a {
+  white-space: nowrap;
+  font-size: 0.96rem;
+}
+.trust-location span {
+  white-space: normal;
+  word-break: break-word;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 640px) {
+  .trust-contact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
 }
 
 body.drawer-open .floating-wa,

@@ -325,10 +325,16 @@ export default function EnquiryForm() {
               We do not guarantee approvals or processing times. Some services may require a
               physical visit or original documents for verification.
             </p>
-            <p className="trust-contact">
-              <span><Phone size={14} /> <a href="tel:+917411299974">{SITE.phoneDisplay}</a></span>
-              <span><MapPin size={14} /> {SITE.location}</span>
-            </p>
+            <div className="trust-contact">
+              <div className="trust-contact-row trust-phone">
+                <Phone size={15} className="trust-icon" />
+                <a href="tel:+917411299974">{SITE.phoneDisplay}</a>
+              </div>
+              <div className="trust-contact-row trust-location">
+                <MapPin size={15} className="trust-icon" />
+                <span>{SITE.location}</span>
+              </div>
+            </div>
           </div>
 
           <p className="form-warning">
