@@ -11,6 +11,7 @@ export function navigate(path) {
 
 export function currentRoute() {
   const p = window.location.pathname
+  if (p === '/' || p === '') return 'home'
   if (p.startsWith('/admin')) return 'admin'
   if (p === '/about') return 'about'
   if (p === '/services') return 'services'
@@ -18,5 +19,5 @@ export function currentRoute() {
   if (p === '/faq') return 'faq'
   if (p === '/privacy') return 'privacy'
   if (p === '/terms') return 'terms'
-  return 'home'
+  return 'notfound'
 }
