@@ -18,6 +18,8 @@ import ContactPage from './pages/ContactPage.jsx'
 import FaqPage from './pages/FaqPage.jsx'
 import PrivacyPage from './pages/PrivacyPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
+import TrackPage from './pages/TrackPage.jsx'
+import MyAccountPage from './pages/MyAccountPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import { currentRoute } from './lib/navigate.js'
 import { initAnalytics, trackPageView } from './lib/analytics.js'
@@ -26,6 +28,7 @@ const PAGE_TITLES = {
   home: 'Smart Digital Solutions — Digital Services & Documentation Assistance',
   about: 'About Us — Smart Digital Solutions',
   services: 'Services — Smart Digital Solutions',
+  track: 'Track Application — Smart Digital Solutions',
   contact: 'Contact Us — Smart Digital Solutions',
   faq: 'FAQ — Smart Digital Solutions',
   privacy: 'Privacy Policy — Smart Digital Solutions',
@@ -38,6 +41,8 @@ const PAGE_DESCRIPTIONS = {
   home: 'Online digital services and documentation assistance in Kambipura, Bengaluru, Karnataka, India.',
   about: 'Learn about Smart Digital Solutions, our local assistance approach, and private service disclaimer.',
   services: 'Browse digital services with document checklists, eligibility guidance, and enquiry links.',
+  track: 'Track the progress of your Smart Digital Solutions service request using your tracking ID.',
+  account: 'Customer account and secure document management portal for Smart Digital Solutions.',
   contact: 'Call, WhatsApp (+91 74112 99974), or submit an enquiry to Smart Digital Solutions.',
   faq: 'Frequently asked questions about our services, pricing, privacy, and demo assistant.',
   privacy: 'Privacy policy and local demo-mode data handling notice for Smart Digital Solutions.',
@@ -151,6 +156,8 @@ export default function App() {
         )}
         {route === 'about' && <AboutPage />}
         {route === 'services' && <Services standalone />}
+        {route === 'track' && <TrackPage />}
+        {route === 'account' && <MyAccountPage />}
         {route === 'contact' && <ContactPage />}
         {route === 'faq' && <FaqPage />}
         {route === 'privacy' && <PrivacyPage />}
