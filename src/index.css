@@ -1404,3 +1404,25 @@ body.drawer-open .back-to-top {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Fix .form-info blue box flex layout ---------- */
+.form-info-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.form-info-text {
+  margin: 0;
+  line-height: 1.5;
+}
+.form-info-phone {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.form-info-phone:hover {
+  color: var(--accent-600);
+}
