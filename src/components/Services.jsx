@@ -10,16 +10,25 @@ export default function Services({ standalone = false }) {
   const [active, setActive] = useState('all')
   const [list, setList] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [detail, setDetail] = useState(null)
 
   useEffect(() => {
     let mounted = true
-    listServices({ includeInactive: false }).then((data) => {
-      if (mounted) {
-        setList(data)
-        setLoading(false)
-      }
-    })
+    listServices({ includeInactive: false })
+      .then((data) => {
+        if (mounted) {
+          setList(data)
+          setError('')
+          setLoading(false)
+        }
+      })
+      .catch((err) => {
+        if (mounted) {
+          setError(err?.message || 'Could not load services right now. Please try again later.')
+          setLoading(false)
+        }
+      })
     return () => {
       mounted = false
     }
@@ -116,7 +125,9 @@ export default function Services({ standalone = false }) {
           ))}
         </div>
 
-        {loading ? (
+        {error ? (
+          <p className="form-error" role="alert">{error}</p>
+        ) : loading ? (
           <p className="empty">Loading services…</p>
         ) : filtered.length === 0 ? (
           <p className="empty">No services match “{query}”. Try a different keyword.</p>
