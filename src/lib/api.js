@@ -69,23 +69,49 @@ export async function submitEnquiry({ name, phone, service, message }) {
 
 export const ENQUIRY_STATUSES = ['New', 'Contacted', 'In Progress', 'Completed', 'Rejected']
 
+function normalizeEnquiryRow(row) {
+  if (!row) return null
+  return {
+    ...row,
+    name: row.full_name ?? row.name ?? '',
+    phone: row.mobile_number ?? row.phone ?? '',
+    service: row.service_name ?? row.service ?? '',
+    message: row.customer_message ?? row.message ?? '',
+  }
+}
+
 export async function fetchEnquiries({ search = '', service = '', status = '', sort = 'desc' } = {}) {
   if (!isSupabaseConfigured) return []
-  let query = supabase.from('enquiries').select('*')
+  let query = supabase.from('customer_enquiries').select('*')
   if (search.trim()) {
     const t = `%${search.trim()}%`
-    query = query.or(`name.ilike.${t},phone.ilike.${t}`)
+    query = query.or(`full_name.ilike.${t},mobile_number.ilike.${t}`)
   }
-  if (service) query = query.eq('service', service)
+  if (service) query = query.eq('service_name', service)
   if (status) query = query.eq('status', status)
   query = query.order('created_at', { ascending: sort === 'asc' })
   const { data, error } = await query
   if (error) throw error
-  return data || []
+  return (data || []).map(normalizeEnquiryRow)
 }
 
 export async function updateEnquiryStatus(id, status) {
-  const { error } = await supabase.from('enquiries').update({ status }).eq('id', id)
+  const { error } = await supabase.from('customer_enquiries').update({ status }).eq('id', id)
+  if (error) throw error
+}
+
+export async function updateEnquiryPriority(id, priority) {
+  const { error } = await supabase.from('customer_enquiries').update({ priority }).eq('id', id)
+  if (error) throw error
+}
+
+export async function updateEnquiryNotes(id, internal_notes) {
+  const { error } = await supabase.from('customer_enquiries').update({ internal_notes }).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteEnquiry(id) {
+  const { error } = await supabase.from('customer_enquiries').delete().eq('id', id)
   if (error) throw error
 }
 
