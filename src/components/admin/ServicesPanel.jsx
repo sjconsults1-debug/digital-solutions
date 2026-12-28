@@ -9,6 +9,8 @@ export default function ServicesPanel() {
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [modalError, setModalError] = useState('')
+  const [success, setSuccess] = useState('')
   const [form, setForm] = useState(null) // null when modal closed
   const [saving, setSaving] = useState(false)
 
@@ -31,25 +33,35 @@ export default function ServicesPanel() {
 
   async function handleSave(e) {
     e.preventDefault()
+    if (saving) return
     if (!form.title.trim() || !form.category) {
-      setError('Service title and category are required.')
+      setModalError('Service title and category are required.')
       return
     }
     setSaving(true)
+    setModalError('')
     setError('')
+    setSuccess('')
     try {
       const payload = {
         title: form.title.trim(),
         category: form.category,
-        description: form.description.trim(),
+        description: (form.description || '').trim(),
         is_active: Boolean(form.is_active),
       }
       if (form.id) payload.id = form.id
       await upsertService(payload)
+      const wasEdit = Boolean(form.id)
       setForm(null)
+      setSuccess(wasEdit ? 'Service updated successfully.' : 'Service added successfully.')
+      setTimeout(() => setSuccess(''), 4000)
       await load()
     } catch (err) {
-      setError(err?.message || 'Could not save service.')
+      // Keep the modal open so unsaved changes are preserved, and show the
+      // actual error inside the modal rather than behind the backdrop.
+      // eslint-disable-next-line no-console
+      console.error('[ServicesPanel] save failed:', err)
+      setModalError(err?.message || 'Could not save service. Please check your permissions and try again.')
     } finally {
       setSaving(false)
     }
@@ -89,6 +101,11 @@ export default function ServicesPanel() {
       {error && (
         <p className="form-error" role="alert" style={{ marginBottom: '1rem' }}>
           {error}
+        </p>
+      )}
+      {success && (
+        <p className="form-success" role="status" style={{ marginBottom: '1rem' }}>
+          {success}
         </p>
       )}
 
@@ -201,6 +218,12 @@ export default function ServicesPanel() {
                 />
                 <span>Active (visible on public website)</span>
               </label>
+
+              {modalError && (
+                <p className="form-error" role="alert">
+                  {modalError}
+                </p>
+              )}
 
               <div className="admin-modal-actions">
                 <button type="submit" className="btn btn-primary" disabled={saving}>

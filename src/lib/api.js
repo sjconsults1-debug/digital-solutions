@@ -123,8 +123,32 @@ export async function fetchServicesAdmin() {
 }
 
 export async function upsertService(service) {
-  const { error } = await supabase.from('services').upsert(service)
+  const fields = {
+    title: service.title,
+    category: service.category,
+    description: service.description,
+    is_active: Boolean(service.is_active),
+  }
+
+  if (service.id) {
+    const { data, error } = await supabase
+      .from('services')
+      .update(fields)
+      .eq('id', service.id)
+      .select()
+      .single()
+    if (error) throw error
+    if (!data) throw new Error('Service record was not updated. Check administrator permissions.')
+    return data
+  }
+
+  const { data, error } = await supabase
+    .from('services')
+    .insert(fields)
+    .select()
+    .single()
   if (error) throw error
+  return data
 }
 
 export async function setServiceActive(id, isActive) {
