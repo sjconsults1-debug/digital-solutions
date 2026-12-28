@@ -12,6 +12,7 @@ export default function Services({ standalone = false }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [detail, setDetail] = useState(null)
+  const [showAll, setShowAll] = useState(standalone)
 
   useEffect(() => {
     let mounted = true
@@ -132,40 +133,56 @@ export default function Services({ standalone = false }) {
         ) : filtered.length === 0 ? (
           <p className="empty">No services match “{query}”. Try a different keyword.</p>
         ) : (
-          <div className="service-grid">
-            {filtered.map((s) => {
-              const cat = serviceCategories.find((c) => c.id === s.category)
-              return (
-                <div key={s.id} className="service-card">
-                  <div className="service-card-head">
-                    <span className="service-cat">{cat ? cat.name : ''}</span>
-                    <ArrowUpRight size={18} className="service-arrow" />
+          <>
+            <div className="service-grid">
+              {(showAll || standalone || query.trim() || active !== 'all'
+                ? filtered
+                : filtered.slice(0, 6)
+              ).map((s) => {
+                const cat = serviceCategories.find((c) => c.id === s.category)
+                return (
+                  <div key={s.id} className="service-card">
+                    <div className="service-card-head">
+                      <span className="service-cat">{cat ? cat.name : ''}</span>
+                      <ArrowUpRight size={18} className="service-arrow" />
+                    </div>
+                    <h3>{s.title}</h3>
+                    <p>{s.description}</p>
+                    <div className="service-meta">
+                      <span>Fee: <strong>{s.fee}</strong></span>
+                    </div>
+                    <div className="service-card-actions">
+                      <button
+                        type="button"
+                        className="btn-link"
+                        onClick={() => setDetail(s)}
+                      >
+                        <Info size={14} /> Details
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-link primary"
+                        onClick={() => enquireFor(s.title)}
+                      >
+                        Enquire <ChevronRight size={15} />
+                      </button>
+                    </div>
                   </div>
-                  <h3>{s.title}</h3>
-                  <p>{s.description}</p>
-                  <div className="service-meta">
-                    <span>Fee: <strong>{s.fee}</strong></span>
-                  </div>
-                  <div className="service-card-actions">
-                    <button
-                      type="button"
-                      className="btn-link"
-                      onClick={() => setDetail(s)}
-                    >
-                      <Info size={14} /> Details
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-link primary"
-                      onClick={() => enquireFor(s.title)}
-                    >
-                      Enquire <ChevronRight size={15} />
-                    </button>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
+            {!standalone && !query.trim() && active === 'all' && filtered.length > 6 && (
+              <div style={{ textAlign: 'center', marginTop: '1.25rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setShowAll((v) => !v)}
+                >
+                  {showAll ? 'Show fewer services' : `View all ${filtered.length} services`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

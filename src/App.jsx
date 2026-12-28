@@ -127,8 +127,8 @@ export default function App() {
         {route === 'home' && (
           <>
             <Hero />
-            <HowItWorks />
             <Services />
+            <HowItWorks />
             <EnquiryForm />
             <Chatbot />
           </>
