@@ -13,7 +13,7 @@ import {
 import { createEnquiry } from '../services/enquiriesService.js'
 import { upsertCustomerFromEnquiry } from '../services/customersService.js'
 import { listServices } from '../services/servicesService.js'
-import { enquiryWhatsApp } from '../lib/whatsapp.js'
+import { enquiryWhatsApp, whatsAppUrl } from '../lib/whatsapp.js'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { trackEvent } from '../lib/analytics.js'
 import { SITE } from '../config.js'
@@ -178,21 +178,32 @@ export default function EnquiryForm() {
           <p>Share your basic details and review your WhatsApp message before sending.</p>
         </div>
 
-        <p className="form-info">
-          <Info size={15} />
-          {isSupabaseConfigured ? (
-            <>
-              Submit your enquiry below and optionally continue the conversation on WhatsApp (
-              <strong>{SITE.phoneDisplay}</strong>).
-            </>
-          ) : (
-            <>
-              <strong>How it works:</strong> WhatsApp is our primary enquiry channel. Fill in the
-              details below to prepare your message, then press <strong>Send</strong> inside WhatsApp.
-              {import.meta.env.DEV && ' (In local dev mode, a temporary demo copy is also stored in browser localStorage.)'}
-            </>
-          )}
-        </p>
+        <div className="form-info">
+          <Info size={16} />
+          <div className="form-info-body">
+            {isSupabaseConfigured ? (
+              <>
+                <p className="form-info-text">
+                  Submit your enquiry below and optionally continue the conversation on WhatsApp.
+                </p>
+                <a
+                  className="form-info-phone"
+                  href={whatsAppUrl(`Hello ${SITE.name}, I would like help with a service.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {SITE.phoneDisplay}
+                </a>
+              </>
+            ) : (
+              <p className="form-info-text">
+                <strong>How it works:</strong> WhatsApp is our primary enquiry channel. Fill in the
+                details below to prepare your message, then press <strong>Send</strong> inside WhatsApp.
+                {import.meta.env.DEV && ' (In local dev mode, a temporary demo copy is also stored in browser localStorage.)'}
+              </p>
+            )}
+          </div>
+        </div>
 
         <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
           {/* Hidden honeypot field (anti-spam preparation — not sufficient alone). */}
