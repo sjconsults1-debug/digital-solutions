@@ -15,6 +15,7 @@ import { upsertCustomerFromEnquiry } from '../services/customersService.js'
 import { listServices } from '../services/servicesService.js'
 import { enquiryWhatsApp } from '../lib/whatsapp.js'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
+import { trackEvent } from '../lib/analytics.js'
 import { SITE } from '../config.js'
 
 // Validate Indian 10-digit mobile numbers (optional +91 or leading 0).
@@ -140,6 +141,10 @@ export default function EnquiryForm() {
         name: form.name.trim(),
         service: form.service,
         savedToDb: isSupabaseConfigured,
+      })
+      trackEvent('enquiry_submitted', {
+        service_name: form.service,
+        saved_to_db: isSupabaseConfigured,
       })
       setCopied(false)
       setForm({ name: '', phone: '', service: '', message: '', consent: false, website: '' })

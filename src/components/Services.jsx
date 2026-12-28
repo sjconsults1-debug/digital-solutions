@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search, ChevronRight, ArrowUpRight, Info, Sparkles } from 'lucide-react'
 import { listServices, serviceCategories } from '../services/servicesService.js'
 import { navigate } from '../lib/navigate.js'
+import { trackEvent } from '../lib/analytics.js'
 
 const POPULAR_IDS = ['aadhaar-update', 'pan-apply', 'passport', 'gst-reg', 'scholarships']
 
@@ -155,7 +156,13 @@ export default function Services({ standalone = false }) {
                       <button
                         type="button"
                         className="btn-link"
-                        onClick={() => setDetail(s)}
+                        onClick={() => {
+                          setDetail(s)
+                          trackEvent('service_detail_view', {
+                            service_category: s.category,
+                            service_title: s.title,
+                          })
+                        }}
                       >
                         <Info size={14} /> Details
                       </button>
