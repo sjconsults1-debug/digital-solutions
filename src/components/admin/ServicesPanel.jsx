@@ -76,7 +76,7 @@ export default function ServicesPanel() {
           <h2>Service management</h2>
           <p>Add, edit, activate or deactivate services shown on the public website.</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="admin-panel-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={load}>
             <RefreshCw size={15} /> Refresh
           </button>

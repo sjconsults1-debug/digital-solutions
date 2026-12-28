@@ -1030,3 +1030,44 @@ html, body {
   .wa-preview-actions { flex-direction: column; }
   .wa-preview-actions .btn { width: 100%; justify-content: center; }
 }
+
+/* ---------- Fix Admin Services Mobile Grid Overflow & Modal Centering ---------- */
+.admin-main,
+.admin-panel,
+.admin-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.table-wrap {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-modal-backdrop {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .admin-panel-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-panel-actions {
+    width: 100%;
+  }
+  .admin-panel-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
