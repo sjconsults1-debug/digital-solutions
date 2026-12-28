@@ -20,6 +20,7 @@ import PrivacyPage from './pages/PrivacyPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import { currentRoute } from './lib/navigate.js'
+import { initAnalytics, trackPageView } from './lib/analytics.js'
 
 const PAGE_TITLES = {
   home: 'Smart Digital Solutions — Digital Services & Documentation Assistance',
@@ -74,7 +75,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = PAGE_TITLES[route] || PAGE_TITLES.home
+    initAnalytics()
+  }, [])
+
+  useEffect(() => {
+    const title = PAGE_TITLES[route] || PAGE_TITLES.home
+    document.title = title
     let meta = document.querySelector('meta[name="description"]')
     if (!meta) {
       meta = document.createElement('meta')
@@ -82,6 +88,16 @@ export default function App() {
       document.head.appendChild(meta)
     }
     meta.setAttribute('content', PAGE_DESCRIPTIONS[route] || PAGE_DESCRIPTIONS.home)
+
+    let canonical = document.querySelector('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.setAttribute('rel', 'canonical')
+      document.head.appendChild(canonical)
+    }
+    canonical.setAttribute('href', `https://digital-solutions-gilt-rho.vercel.app${window.location.pathname}`)
+
+    trackPageView(window.location.pathname, title)
   }, [route])
 
   if (route === 'admin') {
