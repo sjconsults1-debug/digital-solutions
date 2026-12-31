@@ -1,6 +1,7 @@
-import { Inbox, Sparkles, PhoneCall, Clock, CheckCircle2, XCircle } from 'lucide-react'
+import { Inbox, Sparkles, PhoneCall, Clock, CheckCircle2, XCircle, ClipboardList } from 'lucide-react'
+import { ORDER_STATUSES } from '../../lib/ordersService.js'
 
-export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
+export default function OverviewPanel({ enquiries, orders = [], loading, onGoToEnquiries, onGoToOrders }) {
   const counts = {
     total: enquiries.length,
     New: 0,
@@ -13,6 +14,12 @@ export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
     if (counts[e.status] !== undefined) counts[e.status] += 1
   }
 
+  const orderCounts = { total: orders.length }
+  for (const st of ORDER_STATUSES) orderCounts[st] = 0
+  for (const o of orders) {
+    if (orderCounts[o.status] !== undefined) orderCounts[o.status] += 1
+  }
+
   const stats = [
     { label: 'Total enquiries', value: counts.total, icon: Inbox, tone: 'blue' },
     { label: 'New', value: counts.New, icon: Sparkles, tone: 'indigo' },
@@ -20,9 +27,11 @@ export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
     { label: 'In Progress', value: counts['In Progress'], icon: Clock, tone: 'amber' },
     { label: 'Completed', value: counts.Completed, icon: CheckCircle2, tone: 'green' },
     { label: 'Rejected', value: counts.Rejected, icon: XCircle, tone: 'red' },
+    { label: 'Total orders', value: orderCounts.total, icon: ClipboardList, tone: 'blue' },
   ]
 
   const recent = enquiries.slice(0, 6)
+  const recentOrders = orders.slice(0, 6)
 
   const topServices = Object.entries(
     enquiries.reduce((acc, e) => {
@@ -38,7 +47,7 @@ export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
     <div className="admin-panel">
       <div className="admin-panel-head">
         <h2>Dashboard overview</h2>
-        <p>Live summary of customer enquiries and workflow status.</p>
+        <p>Live summary of customer enquiries, service orders and workflow status.</p>
       </div>
 
       {loading ? (
@@ -62,7 +71,64 @@ export default function OverviewPanel({ enquiries, loading, onGoToEnquiries }) {
             })}
           </div>
 
-          <div className="admin-card">
+          <div className="admin-card" style={{ marginTop: '1.25rem' }}>
+            <div className="admin-card-head">
+              <h3>Orders by status</h3>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onGoToOrders}>
+                Manage orders
+              </button>
+            </div>
+            <div className="order-status-list" style={{ marginTop: 0 }}>
+              {ORDER_STATUSES.map((st) => (
+                <span key={st} className="order-status-chip">
+                  {st} <span>{orderCounts[st]}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="admin-card" style={{ marginTop: '1.25rem' }}>
+            <div className="admin-card-head">
+              <h3>Recent orders</h3>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onGoToOrders}>
+                View all
+              </button>
+            </div>
+            {recentOrders.length === 0 ? (
+              <p className="admin-empty">No service orders yet. Convert an enquiry to create one.</p>
+            ) : (
+              <div className="table-wrap">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Reference</th>
+                      <th>Customer</th>
+                      <th>Service</th>
+                      <th>Latest status</th>
+                      <th>Created</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentOrders.map((o) => (
+                      <tr key={o.id}>
+                        <td className="order-ref">{o.order_reference}</td>
+                        <td>{o.customer_name}</td>
+                        <td>{o.service_name}</td>
+                        <td>
+                          <span className={`status-badge status-${o.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                            {o.status}
+                          </span>
+                        </td>
+                        <td>{new Date(o.created_at).toLocaleDateString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="admin-card" style={{ marginTop: '1.25rem' }}>
             <div className="admin-card-head">
               <h3>Recent enquiries</h3>
               <button

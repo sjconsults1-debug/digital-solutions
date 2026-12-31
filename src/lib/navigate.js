@@ -16,6 +16,7 @@ export function currentRoute() {
   if (p === '/about') return 'about'
   if (p === '/services') return 'services'
   if (p === '/track') return 'track'
+  if (p === '/track-order') return 'track-order'
   if (p === '/my-account') return 'account'
   if (p === '/contact') return 'contact'
   if (p === '/faq') return 'faq'

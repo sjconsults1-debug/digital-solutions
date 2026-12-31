@@ -19,6 +19,7 @@ import FaqPage from './pages/FaqPage.jsx'
 import PrivacyPage from './pages/PrivacyPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
 import TrackPage from './pages/TrackPage.jsx'
+import TrackOrderPage from './pages/TrackOrderPage.jsx'
 import MyAccountPage from './pages/MyAccountPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import { currentRoute } from './lib/navigate.js'
@@ -29,6 +30,7 @@ const PAGE_TITLES = {
   about: 'About Us — Smart Digital Solutions',
   services: 'Services — Smart Digital Solutions',
   track: 'Track Application — Smart Digital Solutions',
+  'track-order': 'Track Service Order — Smart Digital Solutions',
   contact: 'Contact Us — Smart Digital Solutions',
   faq: 'FAQ — Smart Digital Solutions',
   privacy: 'Privacy Policy — Smart Digital Solutions',
@@ -42,6 +44,7 @@ const PAGE_DESCRIPTIONS = {
   about: 'Learn about Smart Digital Solutions, our local assistance approach, and private service disclaimer.',
   services: 'Browse digital services with document checklists, eligibility guidance, and enquiry links.',
   track: 'Track the progress of your Smart Digital Solutions service request using your tracking ID.',
+  'track-order': 'Check your Smart Digital Solutions service order status using your order reference and verification code.',
   account: 'Customer account and secure document management portal for Smart Digital Solutions.',
   contact: 'Call, WhatsApp (+91 74112 99974), or submit an enquiry to Smart Digital Solutions.',
   faq: 'Frequently asked questions about our services, pricing, privacy, and demo assistant.',
@@ -157,6 +160,7 @@ export default function App() {
         {route === 'about' && <AboutPage />}
         {route === 'services' && <Services standalone />}
         {route === 'track' && <TrackPage />}
+        {route === 'track-order' && <TrackOrderPage />}
         {route === 'account' && <MyAccountPage />}
         {route === 'contact' && <ContactPage />}
         {route === 'faq' && <FaqPage />}

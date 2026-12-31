@@ -9,6 +9,7 @@ import {
   Check,
   Phone,
   MapPin,
+  Mail,
 } from 'lucide-react'
 import { createEnquiry } from '../services/enquiriesService.js'
 import { upsertCustomerFromEnquiry } from '../services/customersService.js'
@@ -178,7 +179,7 @@ export default function EnquiryForm() {
       <div className="container narrow">
         <div className="section-head">
           <h2>Start an enquiry</h2>
-          <p>Share your basic details and review your WhatsApp message before sending.</p>
+          <p>Submit your details and optionally continue on WhatsApp after saving.</p>
         </div>
 
         <div className="form-info">
@@ -300,9 +301,7 @@ export default function EnquiryForm() {
                 <div>
                   <strong>
                     {prepared.savedToDb
-                      ? prepared.notified
-                        ? 'Enquiry submitted and WhatsApp notification sent.'
-                        : 'Enquiry submitted. You can also message us on WhatsApp below.'
+                      ? 'Enquiry saved. You can also continue on WhatsApp below.'
                       : 'Your WhatsApp message is ready. Please press Send in WhatsApp.'}
                   </strong>
                   <span>
@@ -342,6 +341,10 @@ export default function EnquiryForm() {
               <div className="trust-contact-row trust-location">
                 <MapPin size={15} className="trust-icon" />
                 <span>{SITE.location}</span>
+              </div>
+              <div className="trust-contact-row trust-email">
+                <Mail size={15} className="trust-icon" />
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               </div>
             </div>
           </div>

@@ -20,6 +20,28 @@ export function enquiryWhatsApp({ name, phone, service, message }) {
   return whatsAppUrl(lines.join('\n'))
 }
 
+// Pre-filled WhatsApp status update for a service order. Click-to-chat only:
+// the admin must press Send in WhatsApp; delivery is never claimed automatically.
+export function orderStatusWhatsApp({ reference, customerName, service, status, pendingRequirements, publicMessage }) {
+  const lines = [
+    `Hello ${SITE.name},`,
+    '',
+    `Order status update for ${customerName || 'customer'}.`,
+    '',
+    `Order Reference: ${reference}`,
+    `Service: ${service}`,
+    `Status: ${status}`,
+  ]
+  if (status === 'Documents Required' && pendingRequirements) {
+    lines.push('', `Pending requirements: ${pendingRequirements}`)
+  }
+  if (publicMessage) {
+    lines.push('', `Update: ${publicMessage}`)
+  }
+  lines.push('', `Please contact me regarding this order. WhatsApp: ${SITE.phoneDisplay}`)
+  return whatsAppUrl(lines.join('\n'))
+}
+
 // Message an existing customer from the admin dashboard.
 export function customerWhatsApp({ name, phone, service }) {
   const line = service
