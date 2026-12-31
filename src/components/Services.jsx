@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, ChevronRight, ArrowUpRight, Info, Sparkles } from 'lucide-react'
 import { listServices, serviceCategories } from '../services/servicesService.js'
+import ServiceDocuments from './ServiceDocuments.jsx'
 import { navigate } from '../lib/navigate.js'
 import { trackEvent } from '../lib/analytics.js'
 
@@ -205,10 +206,6 @@ export default function Services({ standalone = false }) {
             <p>{detail.description}</p>
             <dl className="detail-list">
               <div>
-                <dt>Required docs</dt>
-                <dd>{detail.required_documents}</dd>
-              </div>
-              <div>
                 <dt>Eligibility</dt>
                 <dd>{detail.eligibility}</dd>
               </div>
@@ -221,6 +218,7 @@ export default function Services({ standalone = false }) {
                 <dd>{detail.fee}</dd>
               </div>
             </dl>
+            <ServiceDocuments service={detail} />
             <p className="form-info" style={{ marginTop: '1rem', marginBottom: 0 }}>
               <Info size={15} /> Information requires verification against official department
               guidelines before submission.

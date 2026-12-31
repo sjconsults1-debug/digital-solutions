@@ -1537,6 +1537,119 @@ body.drawer-open .back-to-top {
   .order-status-chip { font-size: 0.76rem; padding: 5px 8px; }
 }
 
+/* ---------- Phase 9: Service-wise Required Documents ---------- */
+.service-documents {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f8fbff;
+}
+.doc-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.05rem;
+}
+.doc-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 0.5rem;
+}
+.doc-filters .field { margin-bottom: 0; }
+.doc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 8px;
+}
+.doc-group h4 { font-size: 0.95rem; margin: 0.75rem 0 0.5rem; }
+.doc-item {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.doc-item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  margin: 0;
+}
+.doc-item-main input { margin-top: 3px; flex: 0 0 auto; }
+.doc-item-main-static {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.doc-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.doc-item-desc { color: var(--muted); font-size: 0.88rem; }
+.doc-item-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.doc-badge-mandatory { background: #ffedf3; color: #b02a5b; border-color: #ffd0df; }
+.doc-badge-optional { background: #eef0ff; color: #3d4cc4; border-color: #d6daff; }
+.doc-badge-neutral { background: #f0f2f5; color: #5b6472; border-color: #e2e9f3; }
+.doc-badge-received { background: #e6f7ed; color: #177243; border-color: #bde8cf; }
+.doc-badge-pending { background: #fff5e0; color: #9c6600; border-color: #ffe3a8; }
+.doc-empty { color: var(--muted); font-size: 0.92rem; margin: 0.25rem 0 0.75rem; }
+.doc-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.doc-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fff8e6;
+  border: 1px solid #ffe3a8;
+  color: #7a5a00;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  margin: 0.75rem 0 0;
+}
+.doc-disclaimer svg { flex: 0 0 auto; margin-top: 2px; }
+.doc-actions { margin-top: 0.9rem; }
+.doc-reorder { display: inline-flex; gap: 2px; }
+.doc-reorder .icon-btn:disabled { opacity: 0.35; cursor: default; }
+.order-docs-section {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.order-doc-list li { margin: 0; }
+.doc-pending-box {
+  margin-top: 1rem;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff8e6;
+  border: 1px solid #ffe3a8;
+  color: #7a5a00;
+  font-size: 0.9rem;
+}
+.doc-pending-list { margin: 6px 0 4px 1.1rem; padding: 0; }
+@media (max-width: 640px) {
+  .doc-filters { grid-template-columns: 1fr; }
+  .doc-item-main-static { flex-direction: column; }
+  .doc-actions .btn { width: 100%; justify-content: center; }
+}
+
 /* Phase 8 — order status badge tones */
 .status-pending { background: #fff5e0; color: #9c6600; border-color: #ffe3a8; }
 .status-documents-required { background: #ffedf3; color: #b02a5b; border-color: #ffd0df; }

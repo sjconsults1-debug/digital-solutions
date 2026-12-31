@@ -104,6 +104,24 @@ export default function TrackOrderPage() {
                 </div>
               </div>
 
+              {Array.isArray(result.pending_documents) && result.pending_documents.length > 0 && (
+                <div className="doc-pending-box">
+                  <strong>Documents pending</strong>
+                  <ul className="doc-pending-list">
+                    {result.pending_documents.map((doc, idx) => (
+                      <li key={idx}>
+                        {doc.document_name}
+                        {doc.is_mandatory === false ? ' (optional)' : ' (mandatory)'}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="cell-sub">
+                    Please share these documents as instructed by our team. Receipt by
+                    our team does not by itself confirm department verification.
+                  </span>
+                </div>
+              )}
+
               {result.pending_requirements && (
                 <div className="form-warning" style={{ marginTop: '1rem' }}>
                   <FileCheck2 size={17} />
