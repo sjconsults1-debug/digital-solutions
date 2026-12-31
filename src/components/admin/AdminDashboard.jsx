@@ -4,24 +4,30 @@ import {
   Inbox,
   Briefcase,
   Users,
+  ClipboardList,
   LogOut,
   ArrowLeft,
   ShieldCheck,
   Menu,
   X,
+  Mail,
+  Phone,
 } from 'lucide-react'
 import { useAuth } from '../../lib/AuthContext.jsx'
 import { fetchEnquiries } from '../../lib/api.js'
+import { fetchServiceOrders } from '../../lib/ordersService.js'
 import { navigate } from '../../lib/navigate.js'
 import { SITE } from '../../config.js'
 import OverviewPanel from './OverviewPanel.jsx'
 import EnquiriesPanel from './EnquiriesPanel.jsx'
+import OrdersPanel from './OrdersPanel.jsx'
 import ServicesPanel from './ServicesPanel.jsx'
 import CustomersPanel from './CustomersPanel.jsx'
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'enquiries', label: 'Enquiries', icon: Inbox },
+  { id: 'orders', label: 'Orders', icon: ClipboardList },
   { id: 'services', label: 'Services', icon: Briefcase },
   { id: 'customers', label: 'Customers', icon: Users },
 ]
@@ -31,6 +37,7 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState('overview')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [enquiries, setEnquiries] = useState([])
+  const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -47,8 +54,23 @@ export default function AdminDashboard() {
     }
   }
 
+  async function loadOrders() {
+    try {
+      const data = await fetchServiceOrders()
+      setOrders(data)
+    } catch (err) {
+      // Do not hide a failed orders load: show a clear notice instead of
+      // pretending there are zero orders (e.g. migration not yet applied).
+      setError(`Could not load service orders: ${err?.message || 'database error'}`)
+    }
+  }
+
+  async function reloadAll() {
+    await Promise.all([loadEnquiries(), loadOrders()])
+  }
+
   useEffect(() => {
-    loadEnquiries()
+    reloadAll()
   }, [])
 
   return (
@@ -92,6 +114,11 @@ export default function AdminDashboard() {
         </nav>
 
         <div className="admin-sidebar-foot">
+          <div className="admin-contact-block" aria-label="Business contact settings">
+            <strong>Business contact</strong>
+            <a href={`mailto:${SITE.email}`}><Mail size={12} /> {SITE.email}</a>
+            <a href={`tel:+917411299974`}><Phone size={12} /> {SITE.phoneDisplay}</a>
+          </div>
           <button
             type="button"
             className="admin-nav-item"
@@ -124,15 +151,25 @@ export default function AdminDashboard() {
         {tab === 'overview' && (
           <OverviewPanel
             enquiries={enquiries}
+            orders={orders}
             loading={loading}
             onGoToEnquiries={() => setTab('enquiries')}
+            onGoToOrders={() => setTab('orders')}
           />
         )}
         {tab === 'enquiries' && (
           <EnquiriesPanel
             enquiries={enquiries}
+            orders={orders}
             loading={loading}
-            onReload={loadEnquiries}
+            onReload={reloadAll}
+          />
+        )}
+        {tab === 'orders' && (
+          <OrdersPanel
+            orders={orders}
+            loading={loading}
+            onReload={reloadAll}
           />
         )}
         {tab === 'services' && <ServicesPanel />}

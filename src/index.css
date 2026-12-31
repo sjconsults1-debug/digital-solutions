@@ -1426,3 +1426,121 @@ body.drawer-open .back-to-top {
 .form-info-phone:hover {
   color: var(--accent-600);
 }
+
+/* ---------- Business Email + Phase 8 Order Tracking ---------- */
+.header-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem !important;
+  color: var(--muted) !important;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-email:hover { color: var(--accent-600) !important; }
+.mobile-drawer-email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+.trust-email a { word-break: break-all; }
+
+.admin-contact-block {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
+  color: #c5d6f0;
+  display: grid;
+  gap: 6px;
+}
+.admin-contact-block strong {
+  display: block;
+  color: #fff;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.admin-contact-block a { color: #dce9ff; word-break: break-all; }
+
+.order-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--navy);
+  word-break: break-all;
+}
+.order-cards { display: none; }
+.order-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1rem;
+}
+.order-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.order-status-chip span { color: var(--accent-600); }
+.order-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem; }
+.order-code-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #eef4fc;
+  border: 1px solid #cfe0f7;
+  font-size: 0.88rem;
+  color: var(--navy);
+}
+.order-code-box strong { display: block; margin-bottom: 4px; }
+
+@media (min-width: 1121px) {
+  .nav.desktop-nav { gap: 18px; }
+}
+@media (max-width: 1120px) {
+  .header-email { display: none; }
+}
+@media (max-width: 820px) {
+  .order-table-wrap { display: none; }
+  .order-cards { display: grid; gap: 12px; }
+  .order-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .order-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .order-card dl { margin: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+  .order-card dt { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+  .order-card dd { margin: 0; color: var(--navy); }
+  .order-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 640px) {
+  .admin-contact-block { font-size: 0.76rem; }
+  .order-status-list { gap: 6px; }
+  .order-status-chip { font-size: 0.76rem; padding: 5px 8px; }
+}
+
+/* Phase 8 — order status badge tones */
+.status-pending { background: #fff5e0; color: #9c6600; border-color: #ffe3a8; }
+.status-documents-required { background: #ffedf3; color: #b02a5b; border-color: #ffd0df; }
+.status-documents-received { background: #e0f5ff; color: #0270b0; border-color: #bfe9ff; }
+.status-processing { background: #eef0ff; color: #3d4cc4; border-color: #d6daff; }
+.status-submitted { background: #f0e8ff; color: #5b2ea6; border-color: #dbc8ff; }
+.status-cancelled { background: #f0f2f5; color: #5b6472; border-color: #dce1e8; }

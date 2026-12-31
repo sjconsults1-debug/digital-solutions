@@ -38,7 +38,8 @@ export default function PrivacyPage() {
           <h2>4. Contact</h2>
           <p>
             For questions about privacy, contact {SITE.name} ({SITE.location}) at{' '}
-            <strong>{SITE.email}</strong> or call <strong>{SITE.phoneDisplay}</strong>.
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call{' '}
+            <strong>{SITE.phoneDisplay}</strong>.
           </p>
         </div>
       </div>

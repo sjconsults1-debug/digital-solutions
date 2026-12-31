@@ -43,7 +43,9 @@ export default function ContactPage() {
             <div className="info-tile">
               <Mail size={20} />
               <h3>Email</h3>
-              <p>{SITE.email}</p>
+              <p>
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </p>
             </div>
             <div className="info-tile">
               <Clock size={20} />

@@ -9,6 +9,7 @@ import {
   ListChecks,
   HelpCircle,
   Phone,
+  Mail,
 } from 'lucide-react'
 import { SITE } from '../config.js'
 import { navigate } from '../lib/navigate.js'
@@ -18,6 +19,7 @@ const LINKS = [
   { label: 'Services', path: '/services', route: 'services', icon: Briefcase },
   { label: 'About Us', path: '/about', route: 'about', icon: Info },
   { label: 'How It Works', path: '/#how-it-works', route: 'how-it-works', icon: ListChecks },
+  { label: 'Track Order', path: '/track-order', route: 'track-order', icon: ListChecks },
   { label: 'FAQ', path: '/faq', route: 'faq', icon: HelpCircle },
   { label: 'Contact Us', path: '/contact', route: 'contact', icon: Phone },
 ]
@@ -79,6 +81,9 @@ export default function Header({ currentRoute = 'home' }) {
                 </a>
               )
             })}
+            <a className="header-email" href={`mailto:${SITE.email}`} title={SITE.email}>
+              <Mail size={14} /> {SITE.email}
+            </a>
             <a
               href="/contact"
               className="btn btn-primary nav-cta"
@@ -154,6 +159,9 @@ export default function Header({ currentRoute = 'home' }) {
             onClick={(e) => go(e, '/contact')}
           >
             Enquire Now
+          </a>
+          <a className="mobile-drawer-email" href={`mailto:${SITE.email}`}>
+            <Mail size={15} /> {SITE.email}
           </a>
         </div>
       </aside>

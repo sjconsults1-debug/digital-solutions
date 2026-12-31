@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Search, MessageCircle, Eye, X, RefreshCw, Download, Trash2 } from 'lucide-react'
+import {
+  Search, MessageCircle, Eye, X, RefreshCw, Download, Trash2,
+  ClipboardCheck, Copy, Check,
+} from 'lucide-react'
 import {
   ENQUIRY_STATUSES,
   updateEnquiryStatus,
@@ -7,6 +10,7 @@ import {
   updateEnquiryNotes,
   deleteEnquiry,
 } from '../../lib/api.js'
+import { createOrderFromEnquiry } from '../../lib/ordersService.js'
 import { customerWhatsApp } from '../../lib/whatsapp.js'
 
 const PRIORITIES = ['Normal', 'High', 'Urgent']
@@ -36,14 +40,26 @@ function exportCsv(rows) {
   URL.revokeObjectURL(url)
 }
 
-export default function EnquiriesPanel({ enquiries, loading, onReload }) {
+export default function EnquiriesPanel({ enquiries, orders = [], loading, onReload }) {
   const [search, setSearch] = useState('')
   const [serviceFilter, setServiceFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [sortOrder, setSortOrder] = useState('desc')
   const [selected, setSelected] = useState(null)
   const [savingId, setSavingId] = useState(null)
+  const [converting, setConverting] = useState(false)
+  const [converted, setConverted] = useState(null)
+  const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const ordersByEnquiry = useMemo(() => {
+    const map = new Map()
+    for (const o of orders) {
+      if (o.enquiry_id) map.set(o.enquiry_id, o)
+    }
+    return map
+  }, [orders])
 
   const serviceOptions = useMemo(() => {
     const set = new Set(enquiries.map((e) => e.service).filter(Boolean))
@@ -67,6 +83,37 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
       return sortOrder === 'asc' ? tA - tB : tB - tA
     })
   }, [enquiries, search, serviceFilter, statusFilter, sortOrder])
+
+  async function handleConvertToOrder(enquiryId) {
+    setConverting(true)
+    setError('')
+    try {
+      const result = await createOrderFromEnquiry(enquiryId)
+      if (result?.already_existed) {
+        setNotice(`Order ${result.order_reference} already exists for this enquiry.`)
+        setConverted(null)
+      } else {
+        setConverted(result)
+        setNotice(`Order ${result.order_reference} created. Share the verification code below with the customer.`)
+      }
+      await onReload()
+    } catch (err) {
+      setError(err?.message || 'Could not convert this enquiry into an order.')
+    } finally {
+      setConverting(false)
+    }
+  }
+
+  async function handleCopyCode() {
+    if (!converted?.access_code) return
+    try {
+      await navigator.clipboard.writeText(converted.access_code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* clipboard may be blocked */
+    }
+  }
 
   async function handleStatusChange(id, newStatus) {
     setError('')
@@ -198,7 +245,12 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
                         ))}
                       </select>
                     </td>
-                    <td>{new Date(e.created_at).toLocaleDateString()}</td>
+                    <td>
+                      {new Date(e.created_at).toLocaleDateString()}
+                      {ordersByEnquiry.has(e.id) && (
+                        <div className="cell-sub order-ref">{ordersByEnquiry.get(e.id).order_reference}</div>
+                      )}
+                    </td>
                     <td className="actions-cell">
                       <button
                         type="button"
@@ -207,6 +259,9 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
                         onClick={() => {
                           setSelected(e)
                           setNotesDraft(e.internal_notes || '')
+                          setConverted(null)
+                          setError('')
+                          setNotice('')
                         }}
                       >
                         <Eye size={16} />
@@ -324,6 +379,35 @@ export default function EnquiriesPanel({ enquiries, loading, onReload }) {
               >
                 Save notes
               </button>
+            </div>
+
+            <div className="admin-card" style={{ marginTop: '1rem', padding: '12px 14px' }}>
+              <h4 style={{ margin: '0 0 8px' }}>Service order</h4>
+              {ordersByEnquiry.has(selected.id) ? (
+                <p className="cell-sub" style={{ margin: 0 }}>
+                  Converted to order <span className="order-ref">{ordersByEnquiry.get(selected.id).order_reference}</span>{' '}
+                  (status: <strong>{ordersByEnquiry.get(selected.id).status}</strong>). Manage it in the Orders tab.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={converting}
+                  onClick={() => handleConvertToOrder(selected.id)}
+                >
+                  <ClipboardCheck size={15} /> {converting ? 'Creating order…' : 'Convert to service order'}
+                </button>
+              )}
+              {converted?.access_code && (
+                <div className="order-code-box">
+                  <strong>Order created — share this verification code once</strong>
+                  <span className="order-ref">{converted.order_reference}</span> · code{' '}
+                  <span className="order-ref">{converted.access_code}</span>{' '}
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={handleCopyCode}>
+                    {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy code'}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="admin-modal-actions">
