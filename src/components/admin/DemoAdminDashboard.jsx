@@ -4,6 +4,7 @@ import {
   Inbox,
   Users,
   Briefcase,
+  FileText,
   HelpCircle,
   Settings,
   ArrowLeft,
@@ -33,12 +34,14 @@ import {
   toggleServiceActive,
 } from '../../services/servicesService.js'
 import { listFaqs, saveFaq, deleteFaq } from '../../services/faqsService.js'
+import ServiceDocumentsPanel from './ServiceDocumentsPanel.jsx'
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'enquiries', label: 'Enquiries', icon: Inbox },
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'services', label: 'Services', icon: Briefcase },
+  { id: 'documents', label: 'Required Documents', icon: FileText },
   { id: 'faqs', label: 'FAQ Management', icon: HelpCircle },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
@@ -525,6 +528,8 @@ export default function DemoAdminDashboard() {
             </div>
           </div>
         )}
+
+        {tab === 'documents' && <ServiceDocumentsPanel />}
 
         {tab === 'faqs' && (
           <div className="admin-panel">

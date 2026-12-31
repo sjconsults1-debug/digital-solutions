@@ -42,6 +42,20 @@ export function orderStatusWhatsApp({ reference, customerName, service, status, 
   return whatsAppUrl(lines.join('\n'))
 }
 
+// Pre-filled WhatsApp enquiry from a service's Required Documents section.
+// Carries only the service name — no checklist ticks or document details are
+// collected or sent through the public website.
+export function serviceDocumentsWhatsApp({ serviceName }) {
+  const lines = [
+    `Hello ${SITE.name},`,
+    '',
+    `I would like help with: ${serviceName}`,
+    '',
+    'I have seen the indicative Required Documents checklist on your website. Please confirm the current documents required for my case.',
+  ]
+  return whatsAppUrl(lines.join('\n'))
+}
+
 // Message an existing customer from the admin dashboard.
 export function customerWhatsApp({ name, phone, service }) {
   const line = service

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
   RefreshCw,
@@ -18,12 +18,22 @@ import {
   resetOrderAccessCode,
 } from '../../lib/ordersService.js'
 import { orderStatusWhatsApp } from '../../lib/whatsapp.js'
+import {
+  ALL_INDIA,
+  APPLICANT_CATEGORIES,
+  INDIAN_STATES_AND_UTS,
+  documentsForService,
+  fetchOrderDocuments,
+  fetchServiceDocuments,
+  filterDocuments,
+  setOrderDocumentReceipt,
+} from '../../lib/serviceDocumentsService.js'
 
 function statusClass(status) {
   return `status-${status.toLowerCase().replace(/\s+/g, '-')}`
 }
 
-export default function OrdersPanel({ orders, loading, onReload }) {
+export default function OrdersPanel({ orders, loading, onReload, onGoToDocuments }) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [sortOrder, setSortOrder] = useState('desc')
@@ -37,6 +47,15 @@ export default function OrdersPanel({ orders, loading, onReload }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [copied, setCopied] = useState(false)
+  // Phase 9 order-document receipt tracking (staff-recorded receipt only;
+  // never presented as official verification).
+  const [orderRequirements, setOrderRequirements] = useState([])
+  const [orderReceipts, setOrderReceipts] = useState([])
+  const [orderDocsLoading, setOrderDocsLoading] = useState(false)
+  const [orderDocsError, setOrderDocsError] = useState('')
+  const [docsStateFilter, setDocsStateFilter] = useState(ALL_INDIA)
+  const [docsApplicantFilter, setDocsApplicantFilter] = useState('all')
+  const [receiptSavingId, setReceiptSavingId] = useState('')
 
   const selected = useMemo(
     () => orders.find((o) => o.id === selectedId) || null,
@@ -62,8 +81,82 @@ export default function OrdersPanel({ orders, loading, onReload }) {
     })
   }, [orders, search, statusFilter, sortOrder])
 
+  const receiptsByRequirementId = useMemo(() => {
+    const map = {}
+    for (const receipt of orderReceipts) {
+      if (receipt.requirement_id) map[receipt.requirement_id] = receipt
+    }
+    return map
+  }, [orderReceipts])
+
+  const visibleOrderDocuments = useMemo(() => {
+    if (!selected) return []
+    const forService = documentsForService(orderRequirements, selected.service_name)
+    return filterDocuments(forService, {
+      state: docsStateFilter,
+      applicantCategory: docsApplicantFilter,
+    })
+  }, [orderRequirements, selected, docsStateFilter, docsApplicantFilter])
+
+  useEffect(() => {
+    if (!selected) return
+    let mounted = true
+    setOrderDocsLoading(true)
+    setOrderDocsError('')
+    Promise.all([
+      fetchServiceDocuments({ includeInactive: false }),
+      fetchOrderDocuments(selected.id),
+    ])
+      .then(([reqs, receipts]) => {
+        if (!mounted) return
+        setOrderRequirements(reqs)
+        setOrderReceipts(receipts)
+        setOrderDocsLoading(false)
+      })
+      .catch((err) => {
+        if (!mounted) return
+        setOrderRequirements([])
+        setOrderReceipts([])
+        setOrderDocsLoading(false)
+        setOrderDocsError(
+          `Document checklist/receipt tracking is not available yet (${err?.message || 'database error'}). ` +
+            'The Phase 9 tables may not have been created yet — order management above is unaffected.',
+        )
+      })
+    return () => {
+      mounted = false
+    }
+    // Reload only when the opened order changes, not on every draft edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId])
+
+  async function handleReceiptToggle(requirement, received) {
+    if (!selected || receiptSavingId) return
+    setReceiptSavingId(requirement.id)
+    setError('')
+    try {
+      await setOrderDocumentReceipt(selected.id, requirement, received)
+      const receipts = await fetchOrderDocuments(selected.id)
+      setOrderReceipts(receipts)
+      flash(
+        received
+          ? `“${requirement.document_name}” marked as received (staff-recorded).`
+          : `“${requirement.document_name}” marked as pending again.`,
+      )
+    } catch (err) {
+      setError(err?.message || 'Could not update document receipt status.')
+    } finally {
+      setReceiptSavingId('')
+    }
+  }
+
   function openSelected(order) {
     setSelectedId(order.id)
+    setDocsStateFilter(order.state?.trim() ? order.state.trim() : ALL_INDIA)
+    setDocsApplicantFilter('all')
+    setOrderDocsError('')
+    setOrderRequirements([])
+    setOrderReceipts([])
     setStatusDraft(order.status)
     setPublicMessageDraft('')
     setRequirementsDraft(order.pending_requirements || '')
@@ -350,6 +443,115 @@ export default function OrdersPanel({ orders, loading, onReload }) {
               >
                 Save notes &amp; requirements
               </button>
+            </div>
+
+            <div className="order-docs-section">
+              <h4>Documents for this service</h4>
+              <p className="cell-sub">
+                Checklist for “{selected.service_name}”. Marking a document “received”
+                only records that staff received it from the customer — it does{' '}
+                <strong>not</strong> mean a government department has verified it.
+                Pending documents below can be shared with the customer via the
+                status / pending-requirements text above.
+              </p>
+
+              {orderDocsError ? (
+                <p className="form-warning" role="alert">
+                  <AlertCircle size={15} /> <span>{orderDocsError}</span>
+                </p>
+              ) : orderDocsLoading ? (
+                <p className="cell-sub">Loading documents for this service…</p>
+              ) : (
+                <>
+                  <div className="doc-filters">
+                    <div className="field">
+                      <label htmlFor="order-doc-state">State</label>
+                      <select
+                        id="order-doc-state"
+                        value={docsStateFilter}
+                        onChange={(e) => setDocsStateFilter(e.target.value)}
+                      >
+                        <option value={ALL_INDIA}>All India (any state)</option>
+                        {!INDIAN_STATES_AND_UTS.includes(docsStateFilter) &&
+                          docsStateFilter !== ALL_INDIA && (
+                            <option value={docsStateFilter}>{docsStateFilter}</option>
+                          )}
+                        {INDIAN_STATES_AND_UTS.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="order-doc-applicant">Applicant</label>
+                      <select
+                        id="order-doc-applicant"
+                        value={docsApplicantFilter}
+                        onChange={(e) => setDocsApplicantFilter(e.target.value)}
+                      >
+                        {APPLICANT_CATEGORIES.map((c) => (
+                          <option key={c.value} value={c.value}>{c.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {visibleOrderDocuments.length === 0 ? (
+                    <p className="cell-sub">
+                      No active checklist documents match this service/state/applicant
+                      yet.{' '}
+                      {onGoToDocuments && (
+                        <button type="button" className="btn-link" onClick={onGoToDocuments}>
+                          Open Required Documents
+                        </button>
+                      )}
+                    </p>
+                  ) : (
+                    <ul className="doc-list order-doc-list">
+                      {visibleOrderDocuments.map((req) => {
+                        const receipt = receiptsByRequirementId[req.id]
+                        const received = receipt?.receipt_status === 'received'
+                        return (
+                          <li key={req.id} className="doc-item">
+                            <div className="doc-item-main-static">
+                              <span className="doc-item-text">
+                                <strong>{req.document_name}</strong>
+                                {req.description && (
+                                  <span className="doc-item-desc">{req.description}</span>
+                                )}
+                                <span className="doc-item-meta">
+                                  <span className={`doc-badge ${req.is_mandatory !== false ? 'doc-badge-mandatory' : 'doc-badge-optional'}`}>
+                                    {req.is_mandatory !== false ? 'Mandatory' : 'Optional'}
+                                  </span>
+                                  <span className={`doc-badge ${received ? 'doc-badge-received' : 'doc-badge-pending'}`}>
+                                    {received ? 'Received (staff-recorded)' : 'Pending'}
+                                  </span>
+                                  {received && receipt.received_at && (
+                                    <span className="cell-sub">
+                                      {new Date(receipt.received_at).toLocaleDateString()}
+                                    </span>
+                                  )}
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                disabled={receiptSavingId === req.id}
+                                onClick={() => handleReceiptToggle(req, !received)}
+                              >
+                                {receiptSavingId === req.id
+                                  ? 'Saving…'
+                                  : received
+                                    ? 'Mark pending'
+                                    : 'Mark received'}
+                              </button>
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </>
+              )}
             </div>
 
             {oneTimeCode && (

@@ -5,6 +5,7 @@ import {
   Briefcase,
   Users,
   ClipboardList,
+  FileText,
   LogOut,
   ArrowLeft,
   ShieldCheck,
@@ -21,6 +22,7 @@ import { SITE } from '../../config.js'
 import OverviewPanel from './OverviewPanel.jsx'
 import EnquiriesPanel from './EnquiriesPanel.jsx'
 import OrdersPanel from './OrdersPanel.jsx'
+import ServiceDocumentsPanel from './ServiceDocumentsPanel.jsx'
 import ServicesPanel from './ServicesPanel.jsx'
 import CustomersPanel from './CustomersPanel.jsx'
 
@@ -29,6 +31,7 @@ const TABS = [
   { id: 'enquiries', label: 'Enquiries', icon: Inbox },
   { id: 'orders', label: 'Orders', icon: ClipboardList },
   { id: 'services', label: 'Services', icon: Briefcase },
+  { id: 'documents', label: 'Required Documents', icon: FileText },
   { id: 'customers', label: 'Customers', icon: Users },
 ]
 
@@ -170,9 +173,11 @@ export default function AdminDashboard() {
             orders={orders}
             loading={loading}
             onReload={reloadAll}
+            onGoToDocuments={() => setTab('documents')}
           />
         )}
         {tab === 'services' && <ServicesPanel />}
+        {tab === 'documents' && <ServiceDocumentsPanel />}
         {tab === 'customers' && <CustomersPanel />}
       </main>
     </div>
